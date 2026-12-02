@@ -196,7 +196,7 @@ Installers are built exclusively for official release builds (`build_type == 're
 ## 7. Cross-Platform & Mobile Pipelines (macOS, Linux, Android, iOS)
 
 ### macOS Universal Mach-O Fat Binaries
-* **Runner:** Runs natively on `macos-15` (Apple Silicon M-series; migrated after GitHub retired `macos-14` in Nov 2026).
+* **Runners:** Compilation runs on `macos-15` (Apple Silicon, Xcode 16) to preserve Delphi `minos` targets; `macOS universal` packaging (`lipo`/`install_name_tool`) runs on `macos-26`, and iOS packaging runs on `ubuntu-24.04` to reduce `macos-15` runner contention.
 * **Slices & Delphi Linker `minos` Compatibility:** Compiles `darwin64-x86_64-cc` (`minos: 10.14`) and `darwin64-arm64-cc` (`minos: 11.0`). Explicit `-mmacosx-version-min` flags are mandatory because Delphi 13 emits 900+ linker hints on `libcrypto.a`/`libssl.a` if `minos` exceeds `10.14` (`OSX64`) or `11.0` (`OSXARM64`).
 * **Relocatability (`install_name_tool`):**
   * Rewrites `LC_ID_DYLIB` to `@rpath/libname.dylib`.

@@ -179,9 +179,9 @@ ALL_PACKAGE_TARGETS='[
   {"label": "Linux", "arch": "arm64", "runner": "ubuntu-24.04"},
   {"label": "Android", "arch": "arm64", "runner": "ubuntu-24.04"},
   {"label": "Android", "arch": "arm", "runner": "ubuntu-24.04"},
-  {"label": "macOS", "arch": "universal", "runner": "macos-15"},
-  {"label": "iOS", "arch": "arm64", "runner": "macos-15"},
-  {"label": "iOS", "arch": "sim-arm64", "runner": "macos-15"}
+  {"label": "macOS", "arch": "universal", "runner": "macos-26"},
+  {"label": "iOS", "arch": "arm64", "runner": "ubuntu-24.04"},
+  {"label": "iOS", "arch": "sim-arm64", "runner": "ubuntu-24.04"}
 ]'
 
 # Filter selected platform labels
