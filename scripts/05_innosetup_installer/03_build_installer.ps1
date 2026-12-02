@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Job: 3a_innosetup-windows-installer | Step: 9 (Generate and Compile Multi-Arch Installer)
 .PARAMETER Version
@@ -78,7 +78,7 @@ $issPath = Join-Path $wsDir "openssl-installer.iss"
 Write-Host "[BUILD-INNO] Generated InnoSetup script: '$issPath'"
 
 # Locate ISCC.exe
-$iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup*' -Filter 'ISCC.exe' -Recurse -ErrorAction SilentlyContinue |
+$iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup*', 'C:\Program Files\Inno Setup*' -Filter 'ISCC.exe' -Recurse -ErrorAction SilentlyContinue |
     Select-Object -ExpandProperty FullName -First 1
 if (-not $iscc) {
     $isccCmd = Get-Command iscc.exe -ErrorAction SilentlyContinue

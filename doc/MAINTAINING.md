@@ -260,7 +260,7 @@ All Windows installers are built strictly for official release builds (`build_ty
 File: `openssl-<version>-macOS-universal.zip`
 
 1. **Compilation (`compile-binaries`):** Compiles `darwin64-x86_64-cc` (Intel) and `darwin64-arm64-cc` (Apple Silicon) slices.
-2. **Packaging Runner:** Runs natively on `macos-14` (Apple Silicon).
+2. **Packaging Runner:** Runs natively on `macos-26` (Apple Silicon) for `macOS universal` (`lipo`/`install_name_tool`), while compilation remains pinned to `macos-15` (Xcode 16) and iOS packaging runs on `ubuntu-24.04`.
 3. **Relocatability (`install_name_tool`):**
    * Sets `LC_ID_DYLIB` to `@rpath/libname.dylib`.
    * Rewrites internal dependencies to `@loader_path/` (or `@loader_path/../` for modules).
@@ -380,6 +380,9 @@ Configure in **Settings > Secrets and variables > Actions > Variables**:
 | :--- | :--- | :--- | :--- |
 | `PUBLISHER_DISPLAY_NAME` | Optional | `TaurusTLS Developers` | Text branding string displayed in installer UI |
 | `PUBLISHER_URL` | Optional | `https://github.com/TaurusTLS-Developers/OpenSSL-Distribution` | Support / documentation URL in installer summary |
+| `RETRY_MAX_ATTEMPTS` | Optional | `4` | Total attempts for external package/tool downloads (`invoke_with_retry.ps1` / `retry.sh`) |
+| `RETRY_DELAY_SECONDS` | Optional | `15` | Equal delay (seconds) between retry attempts |
+| `RETRY_TIMEOUT_SECONDS` | Optional | `120` | Per-attempt timeout (seconds) before terminating and retrying |
 
 ---
 
@@ -436,7 +439,7 @@ The publishing workflow executes automatically when `Build OpenSSL` or `Build Op
 ---
 
 ### 7. macOS Universal packaging fails during `lipo`
-* **Root Cause 1 — Runner Architecture:** macOS packaging must run natively on `macos-14` (Apple Silicon M-series) so that `lipo`, `otool`, and `install_name_tool` execute without emulation bottlenecks.
+* **Root Cause 1 — Runner Architecture:** macOS packaging must run natively on Apple Silicon (`macos-26` for packaging; `macos-15` for compilation) so that `lipo`, `otool`, and `install_name_tool` execute without emulation bottlenecks.
 * **Root Cause 2 — Hardcoded Paths:** OpenSSL bakes absolute paths into `LC_ID_DYLIB`. Script `08_package_release/02_build_macos_universal.sh` runs `install_name_tool` to rewrite IDs to `@rpath` and internal dependencies to `@loader_path` before fusing slices with `lipo`.
 
 ---

@@ -41,7 +41,7 @@ if [ "$BUILD_TYPE" == "release" ]; then
     echo "🔍 Checking EOL date for OpenSSL $MAJOR_MINOR..."
     
     # Query OpenSSL release metadata
-    EOL_JSON=$(curl -s --connect-timeout 10 --max-time 30 https://raw.githubusercontent.com/openssl/release-metadata/refs/heads/main/data.json || echo "{}")
+    EOL_JSON=$(curl -s --retry 3 --retry-delay 5 --connect-timeout 10 --max-time 30 https://raw.githubusercontent.com/openssl/release-metadata/refs/heads/main/data.json || echo "{}")
     EOL_DATE_RAW=$(echo "$EOL_JSON" | jq -r ".[\"$MAJOR_MINOR\"].eol // empty" 2>/dev/null || echo "")
 
     if [ -n "$EOL_DATE_RAW" ]; then
@@ -155,33 +155,33 @@ ALL_COMPILE_TARGETS='[
   {"linkage": "static", "platform": {"label": "Windows", "os": "windows-latest", "arch": "x64", "target": "VC-WIN64A", "vcvars": "amd64"}},
   {"linkage": "shared", "platform": {"label": "Windows", "os": "windows-latest", "arch": "x86", "target": "VC-WIN32", "vcvars": "x86"}},
   {"linkage": "static", "platform": {"label": "Windows", "os": "windows-latest", "arch": "x86", "target": "VC-WIN32", "vcvars": "x86"}},
-  {"linkage": "shared", "platform": {"label": "Linux", "os": "ubuntu-latest", "arch": "x64", "target": "linux-x86_64"}},
-  {"linkage": "static", "platform": {"label": "Linux", "os": "ubuntu-latest", "arch": "x64", "target": "linux-x86_64"}},
-  {"linkage": "shared", "platform": {"label": "Linux", "os": "ubuntu-latest", "arch": "arm64", "target": "linux-aarch64"}},
-  {"linkage": "static", "platform": {"label": "Linux", "os": "ubuntu-latest", "arch": "arm64", "target": "linux-aarch64"}},
-  {"linkage": "shared", "platform": {"label": "macOS", "os": "macos-14", "arch": "x64", "target": "darwin64-x86_64-cc", "minos": "10.14"}},
-  {"linkage": "static", "platform": {"label": "macOS", "os": "macos-14", "arch": "x64", "target": "darwin64-x86_64-cc", "minos": "10.14"}},
-  {"linkage": "shared", "platform": {"label": "macOS", "os": "macos-14", "arch": "arm64", "target": "darwin64-arm64-cc", "minos": "11.0"}},
-  {"linkage": "static", "platform": {"label": "macOS", "os": "macos-14", "arch": "arm64", "target": "darwin64-arm64-cc", "minos": "11.0"}},
-  {"linkage": "shared", "platform": {"label": "Android", "os": "ubuntu-latest", "arch": "arm64", "target": "android-arm64", "api": "21"}},
-  {"linkage": "static", "platform": {"label": "Android", "os": "ubuntu-latest", "arch": "arm64", "target": "android-arm64", "api": "21"}},
-  {"linkage": "shared", "platform": {"label": "Android", "os": "ubuntu-latest", "arch": "arm", "target": "android-arm", "api": "21"}},
-  {"linkage": "static", "platform": {"label": "Android", "os": "ubuntu-latest", "arch": "arm", "target": "android-arm", "api": "21"}},
-  {"linkage": "static", "platform": {"label": "iOS", "os": "macos-14", "arch": "arm64", "target": "ios64-cross"}},
-  {"linkage": "static", "platform": {"label": "iOS", "os": "macos-14", "arch": "sim-arm64", "target": "iossimulator-xcrun", "minos": "11.0"}}
+  {"linkage": "shared", "platform": {"label": "Linux", "os": "ubuntu-24.04", "arch": "x64", "target": "linux-x86_64"}},
+  {"linkage": "static", "platform": {"label": "Linux", "os": "ubuntu-24.04", "arch": "x64", "target": "linux-x86_64"}},
+  {"linkage": "shared", "platform": {"label": "Linux", "os": "ubuntu-24.04", "arch": "arm64", "target": "linux-aarch64"}},
+  {"linkage": "static", "platform": {"label": "Linux", "os": "ubuntu-24.04", "arch": "arm64", "target": "linux-aarch64"}},
+  {"linkage": "shared", "platform": {"label": "macOS", "os": "macos-15", "arch": "x64", "target": "darwin64-x86_64-cc", "minos": "10.14"}},
+  {"linkage": "static", "platform": {"label": "macOS", "os": "macos-15", "arch": "x64", "target": "darwin64-x86_64-cc", "minos": "10.14"}},
+  {"linkage": "shared", "platform": {"label": "macOS", "os": "macos-15", "arch": "arm64", "target": "darwin64-arm64-cc", "minos": "11.0"}},
+  {"linkage": "static", "platform": {"label": "macOS", "os": "macos-15", "arch": "arm64", "target": "darwin64-arm64-cc", "minos": "11.0"}},
+  {"linkage": "shared", "platform": {"label": "Android", "os": "ubuntu-24.04", "arch": "arm64", "target": "android-arm64", "api": "21"}},
+  {"linkage": "static", "platform": {"label": "Android", "os": "ubuntu-24.04", "arch": "arm64", "target": "android-arm64", "api": "21"}},
+  {"linkage": "shared", "platform": {"label": "Android", "os": "ubuntu-24.04", "arch": "arm", "target": "android-arm", "api": "21"}},
+  {"linkage": "static", "platform": {"label": "Android", "os": "ubuntu-24.04", "arch": "arm", "target": "android-arm", "api": "21"}},
+  {"linkage": "static", "platform": {"label": "iOS", "os": "macos-15", "arch": "arm64", "target": "ios64-cross", "minos": "14.0"}},
+  {"linkage": "static", "platform": {"label": "iOS", "os": "macos-15", "arch": "sim-arm64", "target": "iossimulator-xcrun", "minos": "14.0"}}
 ]'
 
 ALL_PACKAGE_TARGETS='[
-  {"label": "Windows", "arch": "x64", "runner": "ubuntu-latest"},
-  {"label": "Windows", "arch": "x86", "runner": "ubuntu-latest"},
-  {"label": "Windows", "arch": "arm64", "runner": "ubuntu-latest"},
-  {"label": "Linux", "arch": "x64", "runner": "ubuntu-latest"},
-  {"label": "Linux", "arch": "arm64", "runner": "ubuntu-latest"},
-  {"label": "Android", "arch": "arm64", "runner": "ubuntu-latest"},
-  {"label": "Android", "arch": "arm", "runner": "ubuntu-latest"},
-  {"label": "macOS", "arch": "universal", "runner": "macos-14"},
-  {"label": "iOS", "arch": "arm64", "runner": "macos-14"},
-  {"label": "iOS", "arch": "sim-arm64", "runner": "macos-14"}
+  {"label": "Windows", "arch": "x64", "runner": "ubuntu-24.04"},
+  {"label": "Windows", "arch": "x86", "runner": "ubuntu-24.04"},
+  {"label": "Windows", "arch": "arm64", "runner": "ubuntu-24.04"},
+  {"label": "Linux", "arch": "x64", "runner": "ubuntu-24.04"},
+  {"label": "Linux", "arch": "arm64", "runner": "ubuntu-24.04"},
+  {"label": "Android", "arch": "arm64", "runner": "ubuntu-24.04"},
+  {"label": "Android", "arch": "arm", "runner": "ubuntu-24.04"},
+  {"label": "macOS", "arch": "universal", "runner": "macos-26"},
+  {"label": "iOS", "arch": "arm64", "runner": "ubuntu-24.04"},
+  {"label": "iOS", "arch": "sim-arm64", "runner": "ubuntu-24.04"}
 ]'
 
 # Filter selected platform labels

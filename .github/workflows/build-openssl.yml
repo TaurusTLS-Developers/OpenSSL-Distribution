@@ -117,6 +117,9 @@ env:
   REDIST_DIR: ${{ github.workspace }}/redist
   INSTALLERS_DIR: ${{ github.workspace }}/installers
   COMMON_ASSETS_DIR: ${{ github.workspace }}/common-assets
+  RETRY_MAX_ATTEMPTS: ${{ vars.RETRY_MAX_ATTEMPTS || '4' }}
+  RETRY_DELAY_SECONDS: ${{ vars.RETRY_DELAY_SECONDS || '15' }}
+  RETRY_TIMEOUT_SECONDS: ${{ vars.RETRY_TIMEOUT_SECONDS || '120' }}
 
 jobs:
   # =========================================================================
@@ -254,7 +257,9 @@ jobs:
       # Step 5: Install JOM (Parallel Build Tool)
       - name: Install JOM (Parallel Build Tool)
         if: matrix.platform.label == 'Windows'
-        run: choco install jom --no-progress -y
+        shell: pwsh
+        run: |
+          & ./scripts/common/invoke_with_retry.ps1 -Description "Install JOM via Chocolatey" -FilePath "choco" -ArgumentList @("install", "jom", "--no-progress", "-y")
 
       # Step 6: Compile and Stage Windows Binaries
       - name: Compile and Stage Windows Binaries
@@ -357,7 +362,9 @@ jobs:
 
       # Step 4: Install JOM (Parallel Build Tool)
       - name: Install JOM (Parallel Build Tool)
-        run: choco install jom --no-progress -y
+        shell: pwsh
+        run: |
+          & ./scripts/common/invoke_with_retry.ps1 -Description "Install JOM via Chocolatey" -FilePath "choco" -ArgumentList @("install", "jom", "--no-progress", "-y")
 
       # Step 5: Compile and Stage Slice Binaries
       - name: Compile and Stage Slice Binaries
@@ -519,12 +526,24 @@ jobs:
         shell: pwsh
         run: pwsh ./scripts/05_innosetup_installer/02_stage_redist.ps1 -WorkspaceDir "${{ github.workspace }}"
 
-      # Step 8: Install InnoSetup
+      # Step 8: Install InnoSetup (prefer pre-installed ISCC.exe; fallback to Chocolatey with retry)
       - name: Install InnoSetup
         shell: pwsh
         run: |
-          choco install innosetup --no-progress -y
-          if ($LASTEXITCODE -ne 0) { Write-Error 'Failed to install InnoSetup'; exit 1 }
+          $iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup*', 'C:\Program Files\Inno Setup*' -Filter 'ISCC.exe' -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -ExpandProperty FullName -First 1
+          if (-not $iscc) {
+            $cmd = Get-Command iscc.exe -ErrorAction SilentlyContinue
+            if ($cmd) { $iscc = $cmd.Source }
+          }
+          if ($iscc) {
+            $ver = (Get-Item $iscc).VersionInfo.ProductVersion
+            Write-Host "[INNOSETUP] ✅ Using pre-installed InnoSetup ($ver): $iscc"
+          } else {
+            Write-Host "[INNOSETUP] ⚠️ Pre-installed ISCC.exe not found. Installing via Chocolatey..."
+            & ./scripts/common/invoke_with_retry.ps1 -Description "Install InnoSetup via Chocolatey" -FilePath "choco" -ArgumentList @("install", "innosetup", "--no-progress", "-y")
+            if ($LASTEXITCODE -ne 0) { Write-Error 'Failed to install InnoSetup'; exit $LASTEXITCODE }
+          }
 
       # Step 9: Generate and Compile Multi-Arch Installer
       - name: Generate and Compile Multi-Arch Installer

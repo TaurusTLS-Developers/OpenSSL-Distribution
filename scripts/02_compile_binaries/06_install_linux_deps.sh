@@ -29,15 +29,18 @@ if ! command -v apt-get >/dev/null 2>&1; then
     exit 0
 fi
 
+WS_DIR="${GITHUB_WORKSPACE:-$PWD}"
+RETRY_SCRIPT="${COMMON_SCRIPTS_DIR:-$WS_DIR/scripts/common}/retry.sh"
+
 echo "📦 Updating apt repositories..."
-$SUDO apt-get update -qq
+bash "$RETRY_SCRIPT" "Update apt repositories" $SUDO apt-get -o Acquire::Retries=3 update -qq
 
 echo "📦 Installing libsctp-dev..."
-$SUDO apt-get install -y --no-install-recommends libsctp-dev
+bash "$RETRY_SCRIPT" "Install libsctp-dev" $SUDO apt-get -o Acquire::Retries=3 install -y --no-install-recommends libsctp-dev
 
 if [ "$ARCH" == "arm64" ] || [ "$ARCH" == "aarch64" ]; then
     echo "📦 Installing ARM64 cross-compiler (gcc-aarch64-linux-gnu)..."
-    $SUDO apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+    bash "$RETRY_SCRIPT" "Install ARM64 cross-compiler" $SUDO apt-get -o Acquire::Retries=3 install -y --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross
 fi
 
 echo "✅ Linux dependencies installed successfully."

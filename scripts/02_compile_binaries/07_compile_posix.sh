@@ -71,7 +71,7 @@ case "$LABEL" in
         ;;
     Android)
         # Explicitly disable SCTP on Android and ensure 16K alignment
-        EXTRA_FLAGS="no-sctp"
+        EXTRA_FLAGS="no-sctp -D__ANDROID_API__=$API"
         ANDROID_CONF="Configurations/15-android.conf"
         if [ -f "$ANDROID_CONF" ] && ! grep -q "max-page-size" "$ANDROID_CONF"; then
             echo "  [+] Injecting 16K page alignment (-Wl,-z,max-page-size=16384) into $ANDROID_CONF"
