@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Executes an external command with configurable retries, equal delay, and per-attempt timeout.
 .DESCRIPTION
@@ -9,7 +9,7 @@
 .EXAMPLE
     pwsh ./scripts/common/invoke_with_retry.ps1 -Description "Install JOM via Chocolatey" -FilePath "choco" -ArgumentList @("install", "jom", "--no-progress", "-y")
 #>
-[CmdletBinding()]
+[CmdletBinding(PositionalBinding = $false)]
 param(
     [Parameter(Mandatory = $true)]
     [string]$Description,
@@ -17,6 +17,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$FilePath,
 
+    [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$ArgumentList = @(),
 
     [int]$MaxAttempts = $(if ($env:RETRY_MAX_ATTEMPTS -match '^\d+$' -and [int]$env:RETRY_MAX_ATTEMPTS -gt 0) { [int]$env:RETRY_MAX_ATTEMPTS } else { 4 }),

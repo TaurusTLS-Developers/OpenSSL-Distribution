@@ -258,7 +258,7 @@ jobs:
       - name: Install JOM (Parallel Build Tool)
         if: matrix.platform.label == 'Windows'
         shell: pwsh
-        run: pwsh ./scripts/common/invoke_with_retry.ps1 -Description "Install JOM via Chocolatey" -FilePath "choco" -ArgumentList @("install", "jom", "--no-progress", "-y")
+        run: & ./scripts/common/invoke_with_retry.ps1 -Description "Install JOM via Chocolatey" -FilePath "choco" -ArgumentList @("install", "jom", "--no-progress", "-y")
 
       # Step 6: Compile and Stage Windows Binaries
       - name: Compile and Stage Windows Binaries
@@ -362,7 +362,7 @@ jobs:
       # Step 4: Install JOM (Parallel Build Tool)
       - name: Install JOM (Parallel Build Tool)
         shell: pwsh
-        run: pwsh ./scripts/common/invoke_with_retry.ps1 -Description "Install JOM via Chocolatey" -FilePath "choco" -ArgumentList @("install", "jom", "--no-progress", "-y")
+        run: & ./scripts/common/invoke_with_retry.ps1 -Description "Install JOM via Chocolatey" -FilePath "choco" -ArgumentList @("install", "jom", "--no-progress", "-y")
 
       # Step 5: Compile and Stage Slice Binaries
       - name: Compile and Stage Slice Binaries
@@ -539,7 +539,7 @@ jobs:
             Write-Host "[INNOSETUP] ✅ Using pre-installed InnoSetup ($ver): $iscc"
           } else {
             Write-Host "[INNOSETUP] ⚠️ Pre-installed ISCC.exe not found. Installing via Chocolatey..."
-            pwsh ./scripts/common/invoke_with_retry.ps1 -Description "Install InnoSetup via Chocolatey" -FilePath "choco" -ArgumentList @("install", "innosetup", "--no-progress", "-y")
+            & ./scripts/common/invoke_with_retry.ps1 -Description "Install InnoSetup via Chocolatey" -FilePath "choco" -ArgumentList @("install", "innosetup", "--no-progress", "-y")
             if ($LASTEXITCODE -ne 0) { Write-Error 'Failed to install InnoSetup'; exit $LASTEXITCODE }
           }
 
