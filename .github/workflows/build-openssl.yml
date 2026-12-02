@@ -524,12 +524,24 @@ jobs:
         shell: pwsh
         run: pwsh ./scripts/05_innosetup_installer/02_stage_redist.ps1 -WorkspaceDir "${{ github.workspace }}"
 
-      # Step 8: Install InnoSetup
+      # Step 8: Install InnoSetup (prefer pre-installed ISCC.exe; fallback to Chocolatey with retry)
       - name: Install InnoSetup
         shell: pwsh
         run: |
-          choco install innosetup --no-progress -y
-          if ($LASTEXITCODE -ne 0) { Write-Error 'Failed to install InnoSetup'; exit 1 }
+          $iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup*', 'C:\Program Files\Inno Setup*' -Filter 'ISCC.exe' -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -ExpandProperty FullName -First 1
+          if (-not $iscc) {
+            $cmd = Get-Command iscc.exe -ErrorAction SilentlyContinue
+            if ($cmd) { $iscc = $cmd.Source }
+          }
+          if ($iscc) {
+            $ver = (Get-Item $iscc).VersionInfo.ProductVersion
+            Write-Host "[INNOSETUP] ✅ Using pre-installed InnoSetup ($ver): $iscc"
+          } else {
+            Write-Host "[INNOSETUP] ⚠️ Pre-installed ISCC.exe not found. Installing via Chocolatey..."
+            pwsh ./scripts/common/invoke_with_retry.ps1 -Description "Install InnoSetup via Chocolatey" -FilePath "choco" -ArgumentList @("install", "innosetup", "--no-progress", "-y")
+            if ($LASTEXITCODE -ne 0) { Write-Error 'Failed to install InnoSetup'; exit $LASTEXITCODE }
+          }
 
       # Step 9: Generate and Compile Multi-Arch Installer
       - name: Generate and Compile Multi-Arch Installer
