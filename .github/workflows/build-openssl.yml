@@ -117,6 +117,9 @@ env:
   REDIST_DIR: ${{ github.workspace }}/redist
   INSTALLERS_DIR: ${{ github.workspace }}/installers
   COMMON_ASSETS_DIR: ${{ github.workspace }}/common-assets
+  RETRY_MAX_ATTEMPTS: ${{ vars.RETRY_MAX_ATTEMPTS || '4' }}
+  RETRY_DELAY_SECONDS: ${{ vars.RETRY_DELAY_SECONDS || '15' }}
+  RETRY_TIMEOUT_SECONDS: ${{ vars.RETRY_TIMEOUT_SECONDS || '120' }}
 
 jobs:
   # =========================================================================
@@ -254,7 +257,8 @@ jobs:
       # Step 5: Install JOM (Parallel Build Tool)
       - name: Install JOM (Parallel Build Tool)
         if: matrix.platform.label == 'Windows'
-        run: choco install jom --no-progress -y
+        shell: pwsh
+        run: pwsh ./scripts/common/invoke_with_retry.ps1 -Description "Install JOM via Chocolatey" -FilePath "choco" -ArgumentList @("install", "jom", "--no-progress", "-y")
 
       # Step 6: Compile and Stage Windows Binaries
       - name: Compile and Stage Windows Binaries
@@ -357,7 +361,8 @@ jobs:
 
       # Step 4: Install JOM (Parallel Build Tool)
       - name: Install JOM (Parallel Build Tool)
-        run: choco install jom --no-progress -y
+        shell: pwsh
+        run: pwsh ./scripts/common/invoke_with_retry.ps1 -Description "Install JOM via Chocolatey" -FilePath "choco" -ArgumentList @("install", "jom", "--no-progress", "-y")
 
       # Step 5: Compile and Stage Slice Binaries
       - name: Compile and Stage Slice Binaries

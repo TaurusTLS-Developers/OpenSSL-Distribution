@@ -380,6 +380,9 @@ Configure in **Settings > Secrets and variables > Actions > Variables**:
 | :--- | :--- | :--- | :--- |
 | `PUBLISHER_DISPLAY_NAME` | Optional | `TaurusTLS Developers` | Text branding string displayed in installer UI |
 | `PUBLISHER_URL` | Optional | `https://github.com/TaurusTLS-Developers/OpenSSL-Distribution` | Support / documentation URL in installer summary |
+| `RETRY_MAX_ATTEMPTS` | Optional | `4` | Total attempts for external package/tool downloads (`invoke_with_retry.ps1` / `retry.sh`) |
+| `RETRY_DELAY_SECONDS` | Optional | `15` | Equal delay (seconds) between retry attempts |
+| `RETRY_TIMEOUT_SECONDS` | Optional | `120` | Per-attempt timeout (seconds) before terminating and retrying |
 
 ---
 

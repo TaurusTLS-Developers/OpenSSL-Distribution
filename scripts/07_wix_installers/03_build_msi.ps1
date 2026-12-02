@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Job: 3c_wix-windows-installers | Step: 8 (Build MSI with WiX)
 .PARAMETER Version
@@ -66,11 +66,17 @@ Write-Host "  Redist Dir   : $RedistDir"
 Write-Host "  Output Dir   : $OutputDir"
 
 # 1. Install / Verify WiX Toolset v5
+$commonDir   = if ($env:COMMON_SCRIPTS_DIR) { $env:COMMON_SCRIPTS_DIR } else { Join-Path $wsDir "scripts\common" }
+$retryScript = Join-Path $commonDir "invoke_with_retry.ps1"
+
 $wixCmd = Get-Command wix.exe -ErrorAction SilentlyContinue
 if (-not $wixCmd) {
     Write-Host "[BUILD-WIX] Installing WiX Toolset v5 via dotnet tool..."
-    dotnet tool install --global wix --version 5.0.2
-    wix extension add --global WixToolset.UI.wixext/5.0.2
+    & $retryScript -Description "Install WiX Toolset v5 (dotnet tool)" -FilePath "dotnet" -ArgumentList @("tool", "install", "--global", "wix", "--version", "5.0.2")
+    if ($LASTEXITCODE -ne 0) { throw "Failed to install WiX Toolset v5 (exit code $LASTEXITCODE)" }
+
+    & $retryScript -Description "Add WiX UI extension (WixToolset.UI.wixext/5.0.2)" -FilePath "wix" -ArgumentList @("extension", "add", "--global", "WixToolset.UI.wixext/5.0.2")
+    if ($LASTEXITCODE -ne 0) { throw "Failed to add WixToolset.UI.wixext (exit code $LASTEXITCODE)" }
 }
 
 # 2. Populate openssl.wxs from template

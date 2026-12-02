@@ -41,7 +41,7 @@ if [ "$BUILD_TYPE" == "release" ]; then
     echo "🔍 Checking EOL date for OpenSSL $MAJOR_MINOR..."
     
     # Query OpenSSL release metadata
-    EOL_JSON=$(curl -s --connect-timeout 10 --max-time 30 https://raw.githubusercontent.com/openssl/release-metadata/refs/heads/main/data.json || echo "{}")
+    EOL_JSON=$(curl -s --retry 3 --retry-delay 5 --connect-timeout 10 --max-time 30 https://raw.githubusercontent.com/openssl/release-metadata/refs/heads/main/data.json || echo "{}")
     EOL_DATE_RAW=$(echo "$EOL_JSON" | jq -r ".[\"$MAJOR_MINOR\"].eol // empty" 2>/dev/null || echo "")
 
     if [ -n "$EOL_DATE_RAW" ]; then
